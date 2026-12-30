@@ -10,8 +10,10 @@ import {
   Camera,
   HardHat,
 } from 'lucide-react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useApp } from '../context/AppContext';
-import SyncStatusBar from '../components/SyncStatusBar';
+import AppHeader from '../components/AppHeader';
+import { SyncModalProvider } from '../components/SyncStatusBar';
 import LoginScreen from '../screens/LoginScreen';
 import ProjectsListScreen from '../screens/ProjectsListScreen';
 import ProjectScheduleScreen from '../screens/ProjectScheduleScreen';
@@ -50,24 +52,25 @@ const HabitechNavTheme = {
 
 function ProjectsNavigator() {
   return (
-    <ProjectsStack.Navigator
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.bgSecondary },
-        headerTintColor: colors.textPrimary,
-        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
-        headerShadowVisible: false,
-      }}
-    >
+    <ProjectsStack.Navigator>
       <ProjectsStack.Screen
         name="ProjectsList"
         component={ProjectsListScreen}
-        options={{ title: 'HABITECH · Obras' }}
+        options={{
+          header: () => <AppHeader title="Obras" showBrand />,
+        }}
       />
       <ProjectsStack.Screen
         name="ProjectSchedule"
         component={ProjectScheduleScreen}
-        options={({ route }) => ({
-          title: route.params.projectName || 'Cronograma',
+        options={({ route, navigation }) => ({
+          header: () => (
+            <AppHeader
+              title={route.params.projectName || 'Cronograma'}
+              canGoBack={navigation.canGoBack()}
+              onBack={() => navigation.goBack()}
+            />
+          ),
         })}
       />
     </ProjectsStack.Navigator>
@@ -92,72 +95,70 @@ export default function RootNavigator() {
 
   return (
     <SafeAreaView style={styles.safeRoot} edges={['top']}>
-      <SyncStatusBar />
-      <NavigationContainer theme={HabitechNavTheme}>
-        <Tab.Navigator
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.bgSecondary },
-            headerTintColor: colors.textPrimary,
-            headerTitleStyle: { fontWeight: '700', fontSize: 16 },
-            headerShadowVisible: false,
-            tabBarStyle: {
-              backgroundColor: colors.bgSecondary,
-              borderTopColor: colors.border,
-              height: 62,
-              paddingBottom: 8,
-              paddingTop: 6,
-            },
-            tabBarActiveTintColor: colors.orange,
-            tabBarInactiveTintColor: colors.textMuted,
-            tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-          }}
-        >
-          <Tab.Screen
-            name="ObrasTab"
-            component={ProjectsNavigator}
-            options={{
-              title: 'Obras',
-              headerShown: false,
-              tabBarIcon: ({ color, size }) => (
-                <HardHat color={color} size={size} />
-              ),
+      <StatusBar style="light" backgroundColor={colors.bgSecondary} />
+      <SyncModalProvider>
+        <NavigationContainer theme={HabitechNavTheme}>
+          <Tab.Navigator
+            screenOptions={{
+              tabBarStyle: {
+                backgroundColor: colors.bgSecondary,
+                borderTopColor: colors.border,
+                height: 62,
+                paddingBottom: 8,
+                paddingTop: 6,
+              },
+              tabBarActiveTintColor: colors.orange,
+              tabBarInactiveTintColor: colors.textMuted,
+              tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
             }}
-          />
-          <Tab.Screen
-            name="GanttTab"
-            component={GanttScreen}
-            options={{
-              title: 'Gantt',
-              headerTitle: 'Cronograma General (Gantt)',
-              tabBarIcon: ({ color, size }) => (
-                <CalendarRange color={color} size={size} />
-              ),
-            }}
-          />
-          <Tab.Screen
-            name="BitacoraTab"
-            component={BitacoraScreen}
-            options={{
-              title: 'Bitácora',
-              headerTitle: 'Bitácora Fotográfica',
-              tabBarIcon: ({ color, size }) => (
-                <Camera color={color} size={size} />
-              ),
-            }}
-          />
-          <Tab.Screen
-            name="AgendaTab"
-            component={AgendaScreen}
-            options={{
-              title: 'Agenda',
-              headerTitle: 'Agenda de Obra',
-              tabBarIcon: ({ color, size }) => (
-                <Calendar color={color} size={size} />
-              ),
-            }}
-          />
-        </Tab.Navigator>
-      </NavigationContainer>
+          >
+            <Tab.Screen
+              name="ObrasTab"
+              component={ProjectsNavigator}
+              options={{
+                title: 'Obras',
+                headerShown: false,
+                tabBarIcon: ({ color, size }) => (
+                  <HardHat color={color} size={size} />
+                ),
+              }}
+            />
+            <Tab.Screen
+              name="GanttTab"
+              component={GanttScreen}
+              options={{
+                title: 'Gantt',
+                header: () => <AppHeader title="Cronograma Gantt" />,
+                tabBarIcon: ({ color, size }) => (
+                  <CalendarRange color={color} size={size} />
+                ),
+              }}
+            />
+            <Tab.Screen
+              name="BitacoraTab"
+              component={BitacoraScreen}
+              options={{
+                title: 'Bitácora',
+                header: () => <AppHeader title="Bitácora" />,
+                tabBarIcon: ({ color, size }) => (
+                  <Camera color={color} size={size} />
+                ),
+              }}
+            />
+            <Tab.Screen
+              name="AgendaTab"
+              component={AgendaScreen}
+              options={{
+                title: 'Agenda',
+                header: () => <AppHeader title="Agenda" />,
+                tabBarIcon: ({ color, size }) => (
+                  <Calendar color={color} size={size} />
+                ),
+              }}
+            />
+          </Tab.Navigator>
+        </NavigationContainer>
+      </SyncModalProvider>
     </SafeAreaView>
   );
 }
@@ -165,7 +166,7 @@ export default function RootNavigator() {
 const styles = StyleSheet.create({
   safeRoot: {
     flex: 1,
-    backgroundColor: colors.bgPrimary,
+    backgroundColor: colors.bgSecondary,
   },
   loadingScreen: {
     flex: 1,
